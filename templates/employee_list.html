@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Sidebar Start -->
+        <div class="col-md-2 sidebar p-0">
+
+            <div class="logo-section text-center py-4">
+                <h3>EmployeeHub</h3>
+            </div>
+
+            <ul class="nav flex-column sidebar-menu">
+
+                <li class="nav-item">
+                    <a class="nav-link " href="/">
+                        <i class="fa-solid fa-house"></i> Dashboard
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link active" href="/employees/">
+                        <i class="fa-solid fa-users"></i> Employees
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/departments/">
+                        <i class="fa-solid fa-building"></i> Departments
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/attendance/">
+                        <i class="fa-solid fa-calendar-check"></i> Attendance
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/reports/">
+                        <i class="fa-solid fa-chart-line"></i> Reports
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+        <!-- Sidebar End -->
+
+
+        <!-- Main Content Start -->
+        <div class="col-md-10 main-content p-0">
+
+            <!-- Navbar -->
+            <div class="top-navbar d-flex justify-content-between align-items-center px-4">
+
+                <h4 class="mb-0">Employees</h4>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-danger">
+                        Logout
+                    </button>
+                </form>
+
+            </div>
+
+            <!-- Employee Table -->
+
+            <div class="p-4">
+
+                <div class="card table-card">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+
+                            <h4 class="mb-0">
+                                Employee List
+                            </h4>
+
+                            <div class="d-flex gap-2 align-items-center">
+
+                                <form method="GET" class="d-flex">
+
+                                    <input type="text"
+                                        name="search"
+                                        value="{{ request.GET.search }}"
+                                        class="form-control"
+                                        placeholder="Search employee...">
+
+                                    <button type="submit"
+                                            class="btn btn-dark ms-2">
+
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                                    </button>
+
+                                    <a href="/employees/" class="btn btn-secondary ms-2">
+
+                                        <i class="fa-solid fa-xmark"></i>
+
+                                    </a>
+
+                                </form>
+
+                                <a href="/add-employee/" class="btn btn-primary">
+
+                                    <i class="fa-solid fa-plus"></i>
+
+                                    Add Employee
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                        <div class="table-responsive">
+
+                            <table class="table align-middle">
+
+                                <thead>
+                                    <tr>
+                                        <th>Employee ID</th>
+                                        <th>Profile</th>
+                                        <th>Name</th>
+                                        <th>Department</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                        <th>Salary</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {% for employee in employees %}
+
+                                    <tr>
+
+                                        <td>
+                                            {{ employee.employee_id }}
+                                        </td>
+
+                                        <td>
+
+                                            {% if employee.profile_image %}
+
+                                            <img src="{{ employee.profile_image.url }}"
+                                                width="60"
+                                                height="60"
+                                                style="border-radius:50%; object-fit:cover;">
+
+                                            {% else %}
+
+                                            <img src="{% static 'images/default-avatar.png' %}"
+                                                width="60"
+                                                height="60"
+                                                style="border-radius:50%; object-fit:cover;">
+
+                                            {% endif %}
+
+                                        </td>
+                                        
+                                        <td>
+                                            <a href="{% url 'employee_detail' employee.id %}" style="text-decoration:none; font-weight:600; color:#212529;">
+                                                {{ employee.name }}
+                                            </a>
+                                        </td>
+                                        
+
+                                        <td>
+                                            {{ employee.department }}
+                                        </td>
+
+                                        <td>
+                                            {{ employee.email }}
+                                        </td>
+
+                                        <td>
+
+                                            {% if employee.status == 'Active' %}
+
+                                                <span class="badge bg-success">
+                                                    Active
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="badge bg-danger">
+                                                    Inactive
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td>
+                                            ₹ {{ employee.salary }}
+                                        </td>
+
+                                        <td>
+
+                                            <a href="/edit-employee/{{ employee.id }}/" class="btn btn-sm btn-primary">
+                                                <i class="fa-solid fa-pen"></i>
+                                            </a>
+
+                                            <a href="/delete-employee/{{ employee.id }}/" class="btn btn-sm btn-danger">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                            <nav class="mt-4">
+
+                                <ul class="pagination justify-content-center">
+
+                                    {% if employees.has_previous %}
+
+                                    <li class="page-item">
+
+                                        <a class="page-link"
+                                        href="?page={{ employees.previous_page_number }}">
+
+                                            Previous
+
+                                        </a>
+
+                                    </li>
+
+                                    {% endif %}
+
+                                    <li class="page-item active">
+
+                                        <span class="page-link">
+
+                                            {{ employees.number }}
+
+                                        </span>
+
+                                    </li>
+
+                                    {% if employees.has_next %}
+
+                                    <li class="page-item">
+
+                                        <a class="page-link"
+                                        href="?page={{ employees.next_page_number }}">
+
+                                            Next
+
+                                        </a>
+
+                                    </li>
+
+                                    {% endif %}
+
+                                </ul>
+
+                            </nav>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+        <!-- Main Content End -->
+
+    </div>
+</div>
+
+{% endblock %}

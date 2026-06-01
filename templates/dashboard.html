@@ -1,0 +1,521 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+    <div class="row">
+
+  <!-- Sidebar Start -->
+        <div class="col-md-2 sidebar p-0">
+
+            <div class="logo-section text-center py-4">
+                <h3>EmployeeHub</h3>
+            </div>
+
+            <ul class="nav flex-column sidebar-menu">
+
+                <li class="nav-item">
+                    <a class="nav-link active" href="#">
+                        <i class="fa-solid fa-house"></i> Dashboard
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/employees/">
+                        <i class="fa-solid fa-users"></i> Employees
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/departments/">
+                        <i class="fa-solid fa-building"></i> Departments
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/attendance/">
+                        <i class="fa-solid fa-calendar-check"></i> Attendance
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/reports/">
+                        <i class="fa-solid fa-chart-line"></i> Reports
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+        <!-- Sidebar End -->      
+
+
+        <!-- Main Content Start -->
+        <div class="col-md-10 main-content p-0">
+
+            <!-- Navbar -->
+            <div class="top-navbar d-flex justify-content-between align-items-center px-4">
+
+                <h4 class="mb-0">Dashboard</h4>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-danger">
+                        Logout
+                    </button>
+                </form>
+
+            </div>
+
+            <!-- Dashboard Cards -->
+
+            <div class="dashboard-content p-4">
+
+                <div class="row">
+
+                    <div class="col-md-3">
+
+                        <div class="card dashboard-card card1">
+
+                            <div class="card-body d-flex justify-content-between align-items-center">
+
+                                <div>
+                                    <h5>Total Employees</h5>
+                                    <h2>{{ total_employees }}</h2>
+                                </div>
+
+                                <div class="card-icon">
+                                    <i class="fa-solid fa-users"></i>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-3">
+
+                        <div class="card dashboard-card card2">
+
+                            <div class="card-body d-flex justify-content-between align-items-center">
+
+                                <div>
+                                    <h5>Departments</h5>
+                                    <h2>{{ departments_count }}</h2>
+                                </div>
+
+                                <div class="card-icon">
+                                    <i class="fa-solid fa-building"></i>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-3">
+
+                        <div class="card dashboard-card card3">
+
+                            <div class="card-body d-flex justify-content-between align-items-center">
+
+                                <div>
+                                    <h5>Active Employees</h5>
+                                    <h2>{{ active_employees }}</h2>
+                                </div>
+
+                                <div class="card-icon">
+                                    <i class="fa-solid fa-user-check"></i>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-3">
+
+                        <div class="card dashboard-card card4">
+
+                            <div class="card-body d-flex justify-content-between align-items-center">
+
+                                <div>
+                                    <h5>Inactive Employees</h5>
+                                    <h2>{{ inactive_employees }}</h2>
+                                </div>
+
+                                <div class="card-icon">
+                                    <i class="fa-solid fa-user-xmark"></i>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="row mt-3">
+
+                        <div class="col-md-6">
+
+                            <div class="card dashboard-card card3">
+
+                                <div class="card-body d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <h5>Present Today</h5>
+                                        <h2>{{ present_today }}</h2>
+                                    </div>
+
+                                    <div class="card-icon">
+                                        <i class="fa-solid fa-user-check"></i>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="card dashboard-card card4">
+
+                                <div class="card-body d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <h5>Absent Today</h5>
+                                        <h2>{{ absent_today }}</h2>
+                                    </div>
+
+                                    <div class="card-icon">
+                                        <i class="fa-solid fa-user-xmark"></i>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Employee Analytics Chart -->
+
+            <div class="p-4 pt-0">
+
+                <div class="card table-card">
+
+                    <div class="card-body">
+
+                        <h4 class="mb-4">
+                            Employee Analytics
+                        </h4>
+
+                        <div style="width: 300px; margin: auto;">
+
+                            <canvas id="employeeChart"
+                                    height="120">
+                            </canvas>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Department Analytics -->
+
+            <div class="p-4 pt-0">
+
+                <div class="card table-card">
+
+                    <div class="card-body">
+
+                        <h4 class="mb-4">
+                            Department Analytics
+                        </h4>
+
+                        <div style="width: 500px; margin: auto;">
+
+                            <canvas id="departmentChart"
+                                    height="120">
+                            </canvas>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Recent Employees -->
+
+            <div class="employee-table-section p-4">
+
+                <div class="card table-card">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+
+                            <h4 class="mb-0">
+                                Recent Employees
+                            </h4>
+
+                            <a href="/add-employee/"
+                               class="btn btn-primary">
+
+                                <i class="fa-solid fa-plus"></i>
+
+                                Add Employee
+
+                            </a>
+
+                        </div>
+
+                        <div class="table-responsive">
+
+                            <table class="table align-middle">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>ID</th>
+
+                                        <th>Name</th>
+
+                                        <th>Department</th>
+
+                                        <th>Status</th>
+
+                                        <th>Email</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    {% for employee in recent_employees %}
+
+                                    <tr>
+
+                                        <td>
+                                            {{ employee.employee_id }}
+                                        </td>
+
+                                        <td>
+                                            {{ employee.name }}
+                                        </td>
+
+                                        <td>
+                                            {{ employee.department }}
+                                        </td>
+
+                                        <td>
+
+                                            {% if employee.status == 'Active' %}
+
+                                                <span class="badge bg-success">
+                                                    Active
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="badge bg-danger">
+                                                    Inactive
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td>
+                                            {{ employee.email }}
+                                        </td>
+
+                                    </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+        <!-- Main Content End -->
+
+    </div>
+</div>
+
+
+<!-- Employee Pie Chart -->
+
+<script>
+
+document.addEventListener(
+    'DOMContentLoaded',
+
+    function () {
+
+        const ctx = document.getElementById(
+            'employeeChart'
+        );
+
+        new Chart(ctx, {
+
+            type: 'pie',
+
+            data: {
+
+                labels: [
+                    'Active Employees',
+                    'Inactive Employees'
+                ],
+
+                datasets: [{
+
+                    label: 'Employees',
+
+                    data: [
+                        {{ active_employees }},
+                        {{ inactive_employees }}
+                    ],
+
+                    borderWidth: 1
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false
+
+            }
+
+        });
+
+    }
+
+);
+
+</script>
+
+
+<!-- Department Bar Chart -->
+
+<script>
+
+document.addEventListener(
+    'DOMContentLoaded',
+
+    function () {
+
+        const ctx2 = document.getElementById(
+            'departmentChart'
+        );
+
+        new Chart(ctx2, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: {{ department_labels|safe }},
+
+                datasets: [{
+
+                    label: 'Employees',
+
+                    data: {{ department_counts|safe }},
+
+                    backgroundColor: [
+
+                        '#4e73df',
+                        '#1cc88a',
+                        '#f6c23e',
+                        '#e74a3b',
+                        '#36b9cc',
+                        '#858796',
+                        '#fd7e14',
+                        '#20c997'
+
+                    ],
+
+                    borderRadius: 10,
+
+                    borderWidth: 1
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+
+                        display: false
+
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            stepSize: 1
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+);
+
+</script>
+{% endblock %}
